@@ -1,0 +1,54 @@
+package in.ty.dao;
+import java.util.List;
+
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
+import javax.persistence.EntityTransaction;
+import javax.persistence.TypedQuery;
+
+import in.ty.entity.Address;
+import in.ty.entity.Course;
+import in.ty.entity.Department;
+import in.ty.entity.Student;
+
+public class AddressDao {
+		private EntityManagerFactory emf;
+		public AddressDao(EntityManagerFactory emf) {
+			this.emf=emf;
+		}
+		
+		public String addAddress(Address adr) {
+			EntityManager em=emf.createEntityManager();
+		EntityTransaction et=em.getTransaction();
+			et.begin();
+			em.persist(adr);
+			et.commit();
+			return "stored successfully";
+		}
+		public Address updateAddress(Address adr) {
+			EntityManager em=emf.createEntityManager();
+			EntityTransaction et=em.getTransaction();
+			et.begin();
+			adr=em.merge(adr);
+			et.commit();
+			return adr;
+			
+		}
+		
+		public void deleteAddress(Address adr) {
+			EntityManager em=emf.createEntityManager();
+			EntityTransaction et=em.getTransaction();
+			et.begin();
+			em.merge(adr);
+			em.remove(adr);
+			et.commit();
+		}	
+		
+		public List<Student> findAllStudentInAdr(int adrId){
+			EntityManager em=emf.createEntityManager();
+			TypedQuery<Student> result=em.createQuery("select A.Student from Address A where A addressId=:adrId",Student.class);
+			result.setParameter("adrId",adrId);
+			return result.getResultList();
+		}
+
+}
